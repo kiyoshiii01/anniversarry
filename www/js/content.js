@@ -56,14 +56,14 @@ var CONTENT = {
     { range: "2021 - 2022", title: "Growing Together",
       note: [
         "We were growing up, and somehow we kept growing toward each other too.",
-        "Through busy days, school stress and everything in between, you were my calm place, Mahal. I hope I was yours too."
+        "Through busy days, school stress and everything in between, you were my calm place, Love. I hope I was yours too."
       ],
       captions: ["Growing up", "Brave days", "Still us"],
       tape: "sun", color: "#C27A1A", decor: ["sun", "arrow", "heart"] },
     { range: "2022 - 2023", title: "Through Every Season",
       note: [
         "Some days were easy and some were hard, but every season felt softer with you in it.",
-        "You taught me patience, kindness and how to say sorry properly. I am a better person because of you, Lucky Joy."
+        "You taught me patience, kindness and how to say sorry properly. I am a better person because of you."
       ],
       captions: ["Rainy days", "Sunny days", "Every day"],
       tape: "sky", color: "#3B6EA8", decor: ["flower", "squiggle", "star"] },
@@ -77,14 +77,14 @@ var CONTENT = {
     { range: "2024 - 2025", title: "Choosing Each Other",
       note: [
         "Six years in, and I realized love is not only the butterflies. It is choosing you again on the ordinary days.",
-        "I choose your messages, your voice, your laugh, your hand to hold. I would choose all of it again, Mahal."
+        "I choose your messages, your voice, your laugh, your hand to hold. I would choose all of it again."
       ],
       captions: ["Ordinary magic", "Always choosing you", "Home is you"],
       tape: "kraft", color: "#B4530A", decor: ["heart", "note", "sun"] },
     { range: "2025 - 2026", title: "Seven Years and Forever",
       note: [
         "Seven years. Seven chapters. One very lucky guy.",
-        "Thank you, Lucky Joy, for every memory in this book and every one we have not made yet. The best pages are still ahead of us, Mahal."
+        "Thank you, Lucky Joy, for every memory in this book and every one we have not made yet. The best pages are still ahead of us, mylove."
       ],
       captions: ["Seven years", "Still falling", "Forever, Love"],
       tape: "rose", color: "#9F1239", decor: ["heart", "flower", "star"] }
@@ -111,9 +111,9 @@ var CONTENT = {
   ],
 
   /* ---- The final letter (one string = one paragraph) ---------------- */
-  LETTER_TO: "To my Mahal,",
+  LETTER_TO: "To my love,",
   LETTER: [
-    "Seven years ago I could not have imagined that one December day would turn into the biggest part of my life. Today I am writing this to say thank you, Lucky Joy, for every single page of it.",
+    "Seven years ago I could not have imagined that one December day would turn into the biggest part of my life. Today I am writing this to say thank you, mylove, for every single page of it.",
     "Thank you for the laughs, for the patience, for the late conversations and for the quiet moments that meant more than words. Thank you for staying on the days I was hard to love.",
     "I do not know everything the future will bring, but I know that I want you in it. In every year, every chapter, every small ordinary day.",
     "Happy 7th Anniversary, Love. I love you more than this scrapbook could ever hold."
