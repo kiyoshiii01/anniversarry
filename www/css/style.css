@@ -505,9 +505,9 @@ textarea {
 @keyframes fade { from { opacity: 0; } }
 .lb-frame { position: relative; margin: 0; width: min(94vw, 560px); padding: 14px 14px 12px; background: #fffdf8; box-shadow: 0 30px 60px rgba(0,0,0,.6); transform: rotate(-1.2deg); animation: lbIn .4s cubic-bezier(.2,.9,.3,1.2); }
 @keyframes lbIn { from { transform: rotate(6deg) scale(.7); opacity: 0; } }
-.lb-photo { width: 100%; aspect-ratio: 1 / 1; max-height: 68vh; background: #e8dcc6; overflow: hidden; display: grid; place-items: center; }
-.lb-photo img { width: 100%; height: 100%; object-fit: contain; background: #1C1917; }
-.lb-photo .ph-empty { width: 100%; height: 100%; display: grid; place-items: center; text-align: center; }
+.lb-photo { width: 100%; display: flex; justify-content: center; align-items: center; background: transparent; }
+.lb-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 300px); max-height: calc(100dvh - 300px); min-height: 160px; object-fit: contain; box-shadow: 0 0 0 1px rgba(0,0,0,.08); background: #e8dcc6; }
+.lb-photo .ph-empty { width: 100%; aspect-ratio: 1 / 1; display: grid; place-items: center; text-align: center; }
 .lb-cap { padding: 10px 6px 4px; text-align: center; font-family: var(--font-hand); font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
 .lb-close { position: absolute; top: -16px; right: -10px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--wine); color: var(--cream); font-size: 2rem; line-height: 1; box-shadow: 0 4px 8px rgba(0,0,0,.45); }
 
@@ -568,33 +568,77 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .player { bottom: calc(12px + var(--sab)); }
 @media (min-width: 640px) { .player { bottom: calc(16px + var(--sab)); } }
 
-/* delete button on a pinned note */
-.pinned { padding-right: 52px; }
-.note-del {
-  position: absolute; top: 10px; right: 8px; width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 1.1rem; line-height: 1; color: rgba(60,35,15,.55);
-}
-.note-del:hover, .note-del:focus-visible { background: rgba(159,18,57,.12); color: var(--wine); }
-
 /* photo tools inside the lightbox */
 .lb-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px 4px 4px; }
 .lb-tools .btn-paper { min-height: 44px; font-size: 1.2rem; padding: 8px 14px; }
 .lb-tools .btn-paper.danger { color: var(--wine); }
-.lb-photo img.custom { object-fit: cover; }
-.ph .badge-own { position: absolute; top: 6px; right: 6px; font-size: .9rem; }
 .ph { position: relative; }
 
-/* simple dialog (change passcode) */
-.dlg { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(20,12,6,.82); animation: fade .25s ease; overflow-y: auto; }
-.dlg-card { width: min(100%, 380px); padding: 30px 18px 18px; transform: rotate(-.6deg); }
-.dlg-card h3 { font-family: var(--font-hand); font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; color: var(--wine); line-height: 1.05; }
-.dlg-card label { display: block; margin: 10px 0 4px; font-family: var(--font-hand); font-size: 1.3rem; font-weight: 700; }
-.fld {
-  width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 6px; border: 2px solid rgba(60,35,15,.35);
-  background: #fffef6; color: var(--ink); font-size: 1.1rem; letter-spacing: .3em; text-align: center;
-}
-.dlg-row { display: flex; gap: 10px; margin-top: 14px; }
-.dlg-row .btn-paper, .dlg-row .btn-wine { flex: 1; width: auto; }
 .dlg-status { min-height: 1.6rem; margin: 8px 0 0; text-align: center; font-family: var(--font-hand); font-size: 1.3rem; color: var(--wine); font-weight: 700; line-height: 1.05; }
 .foot-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.hint-small { margin-top: 10px; font-family: var(--font-hand); font-size: 1.15rem; opacity: .7; }
+
+/* =====================================================================
+   OUTRO: closing the book (blank pages flip back, then the cover closes)
+   ===================================================================== */
+.lock.from-outro .diary { animation: diaryIn .7s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes diaryIn { from { transform: scale(.5); opacity: .2; } }
+.outro {
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255,230,190,.22), transparent 60%),
+    repeating-linear-gradient(90deg, #3b2a20 0 22px, #34251c 22px 24px, #402e23 24px 46px, #2f2119 46px 48px);
+  opacity: 0; animation: outroIn .35s ease forwards;
+  --pw: min(38vw, 27vh, 250px); --ph: calc(var(--pw) * 1.42);
+}
+@keyframes outroIn { to { opacity: 1; } }
+.ob-stage { display: grid; place-items: center; width: 100%; height: 100%; }
+.ob { position: relative; width: calc(var(--pw) * 2); height: var(--ph); perspective: 1500px; }
+.ob-shadow { position: absolute; left: 3%; right: 3%; bottom: -26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(12px); }
+.ob-base { position: absolute; top: -5px; bottom: -5px; left: 50%; width: calc(var(--pw) + 6px); border-radius: 0 10px 10px 0; background: linear-gradient(145deg, #b3173f, var(--wine) 50%, #7a0d2c); box-shadow: 0 10px 24px rgba(0,0,0,.5); z-index: 0; }
+.ob-base::after { content: ""; position: absolute; top: 5px; bottom: 5px; left: 0; width: calc(100% - 6px); background: var(--paper); border-radius: 0 4px 4px 0; }
+.ob-leaf {
+  position: absolute; top: 0; left: 50%; width: var(--pw); height: var(--ph);
+  transform-origin: left center; transform-style: preserve-3d;
+  transform: rotateY(-180deg); z-index: calc(var(--i) + 1);
+}
+.ob-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ob-back { transform: rotateY(180deg); }
+.ob-page {
+  background:
+    linear-gradient(90deg, rgba(60,35,15,.22), rgba(60,35,15,0) 14%),
+    repeating-linear-gradient(0deg, rgba(120,90,50,.05) 0 2px, transparent 2px 6px),
+    var(--paper);
+  border-radius: 0 4px 4px 0; box-shadow: inset -2px 0 0 rgba(120,90,50,.18);
+}
+.ob-back.ob-page { background:
+    linear-gradient(270deg, rgba(60,35,15,.22), rgba(60,35,15,0) 14%),
+    repeating-linear-gradient(0deg, rgba(120,90,50,.05) 0 2px, transparent 2px 6px),
+    var(--paper);
+  border-radius: 4px 0 0 4px; box-shadow: inset 2px 0 0 rgba(120,90,50,.18); }
+.ob-back.ob-endpaper { background: linear-gradient(270deg, rgba(60,35,15,.25), rgba(60,35,15,0) 16%), #d9c19a; }
+.ob-cover {
+  inset: -5px -7px -5px 0; border-radius: 0 12px 12px 0; text-align: center; color: var(--cream);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 10px 0 16px;
+  background: radial-gradient(rgba(0,0,0,.14) 1px, transparent 1.4px) 0 0 / 7px 7px, linear-gradient(145deg, #b3173f 0%, var(--wine) 45%, #7a0d2c 100%);
+  box-shadow: inset 10px 0 0 rgba(0,0,0,.28), inset 12px 0 0 rgba(255,255,255,.07);
+}
+.ob-stitch { position: absolute; inset: 9px 9px 9px 20px; border: 2px dashed rgba(245,235,221,.45); border-radius: 3px 9px 9px 3px; pointer-events: none; }
+.ob-kicker { margin: 0; font-family: var(--font-hand); font-size: clamp(.95rem, 4vw, 1.3rem); opacity: .9; }
+.ob-title { margin: 2px 0 0; font-family: var(--font-head); font-weight: 700; font-size: clamp(1rem, 4.5vw, 1.6rem); line-height: 1.1; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.ob-names { margin: 6px 0 0; font-family: var(--font-hand); font-size: clamp(1rem, 4.4vw, 1.5rem); }
+
+.outro.go .ob-leaf { animation: obFlip .5s cubic-bezier(.45, .05, .3, 1) var(--d) both; }
+.outro.go .ob { animation: obSlide .6s cubic-bezier(.5, 0, .25, 1) var(--slide-delay) both; }
+@keyframes obFlip {
+  0%   { transform: rotateY(-180deg); z-index: calc(var(--i) + 1); }
+  49%  { z-index: calc(var(--i) + 1); }
+  50%  { z-index: calc(var(--n) - var(--i) + 1); }
+  100% { transform: rotateY(0deg); z-index: calc(var(--n) - var(--i) + 1); }
+}
+@keyframes obShadow { to { left: 50%; right: 0; } }
+.outro.go .ob-shadow { animation: obShadow .6s cubic-bezier(.5, 0, .25, 1) var(--slide-delay) both; }
+@keyframes obSlide { to { transform: translateX(calc(var(--pw) / -2)); } }
+/* reduced motion: no flipping, just show the closed book */
+.outro.calm .ob-leaf { transform: rotateY(0deg); z-index: calc(var(--n) - var(--i) + 1); }
+.outro.calm .ob { transform: translateX(calc(var(--pw) / -2)); }
+.outro.calm .ob-shadow { left: 50%; right: 0; }

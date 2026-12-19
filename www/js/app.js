@@ -1,7 +1,7 @@
 /* =====================================================================
    7 Years of Us: Ejhay & Lucky Joy  -  app.js  (offline, vanilla JS)
-   - No server: the passcode is a SHA-256 hash, notes live in localStorage,
-     photos you add in the app live in IndexedDB (on that phone only).
+   - No server: the passcode is a SHA-256 hash, photos you add inside the app
+     live in IndexedDB (on that phone only).
    - Everything from CONTENT is escaped before it goes into the page.
    ===================================================================== */
 (function () {
@@ -11,8 +11,7 @@
   var MANILA_OFFSET = 8 * 3600 * 1000;
   var START_UTC = Date.UTC(2019, 11, 30, 0, 0, 0) - MANILA_OFFSET;   // Dec 30, 2019 00:00 Asia/Manila
   var TARGET_UTC = Date.UTC(2026, 11, 30, 0, 0, 0) - MANILA_OFFSET;  // Dec 30, 2026 00:00 Asia/Manila
-  var MAX_WRONG = 5, LOCK_SECONDS = 30, MAX_NOTE = 1000;
-  var STICKERS = { heart: '\u2764\uFE0F', hug: '\uD83E\uDD17', flower: '\uD83C\uDF38', star: '\u2B50', laugh: '\uD83D\uDE02', teary: '\uD83E\uDD79' };
+  var MAX_WRONG = 5, LOCK_SECONDS = 30;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -68,7 +67,7 @@
     return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
   }
   function hashCode(code) { return sha256('7yrs:' + code); }
-  function currentHash() { return LS.get('pass', null) || C.PASSCODE_HASH; }
+  function currentHash() { return C.PASSCODE_HASH; }
   function codeOk(code) { return /^[0-9]{6}$/.test(code) && hashCode(code) === currentHash(); }
 
   /* ------------------------------------------------------------------
@@ -163,7 +162,7 @@
     if (b && !b.disabled) { pressKey(b.getAttribute('data-k')); }
   });
   document.addEventListener('keydown', function (e) {
-    if (!$('#lock') || e.target.closest('.dlg')) { return; }
+    if (!$('#lock')) { return; }
     if (/^[0-9]$/.test(e.key)) { pressKey(e.key); }
     else if (e.key === 'Backspace') { pressKey('back'); }
     else if (e.key === 'Escape') { pressKey('clear'); }
@@ -239,37 +238,18 @@
     });
     h.push('</div></section>');
 
-    // ---- love notes
-    h.push('<section id="notes" class="page" data-section="notes" aria-label="Love notes and replies"><h2 class="sect-title">Love Notes &amp; Replies</h2>' +
-      '<p class="sect-sub">Write a note, pin it to our board, and come back to read it anytime.</p>' +
-      '<form id="noteForm" class="note-form paper" novalidate><span class="pin" aria-hidden="true"></span>' +
-      '<fieldset class="field"><legend>Who is writing?</legend><div class="pill-row">' +
-      '<label class="pill"><input type="radio" name="sender" value="Lucky Joy" checked><span>Lucky Joy</span></label>' +
-      '<label class="pill"><input type="radio" name="sender" value="Ejhay"><span>Ejhay</span></label></div></fieldset>' +
-      '<div class="field"><label for="chapter">Which page is this for?</label><select id="chapter" name="chapter"><option value="0">General note</option>' +
-      C.YEARS.map(function (yr, i) { return '<option value="' + (i + 1) + '">Year ' + (i + 1) + ' &middot; ' + esc(yr.range) + '</option>'; }).join('') + '</select></div>' +
-      '<fieldset class="field"><legend>Pick a sticker</legend><div class="sticker-row" id="stickerRow">' +
-      Object.keys(STICKERS).map(function (k, i) { return '<label class="sticker-pick"><input type="radio" name="sticker" value="' + k + '"' + (i === 0 ? ' checked' : '') + '><span aria-label="' + k + '">' + STICKERS[k] + '</span></label>'; }).join('') +
-      '</div></fieldset><div class="field"><label for="message">Your note</label>' +
-      '<textarea id="message" name="message" rows="5" maxlength="1000" placeholder="Write from the heart, Love..." required></textarea>' +
-      '<div class="counter"><span id="msgCount">0</span> / 1000</div></div><button type="submit" class="btn-wine" id="noteSubmit">Pin this note</button>' +
-      '<p class="form-status" id="noteStatus" role="status" aria-live="polite"></p></form>' +
-      '<div class="feed" id="noteFeed" aria-label="Pinned notes, newest first"></div></section>');
-
     // ---- final letter
     h.push('<section id="letter" class="page" data-section="letter" aria-label="A letter to my Mahal"><div class="torn-wrap"><article class="letter torn">' +
       '<span class="tape tape-tl" style="--tape:#f2b5c4"></span><span class="tape tape-tr" style="--tape:#f4dc9a"></span><h2 class="letter-to">' + esc(C.LETTER_TO) + '</h2>' +
       C.LETTER.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '<p class="letter-sign">' + esc(C.LETTER_SIGN) + '</p>' +
       '<svg class="deco letter-heart" style="color:#9F1239" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-heart"/></svg></article></div>' +
       '<footer class="site-foot"><p>Made with love by Ejhay for Lucky Joy &middot; 12.30.2019 &ndash; forever</p><div class="foot-actions">' +
-      '<button type="button" class="btn-paper" id="changePass">Change passcode</button><button type="button" class="btn-paper" id="closeBook">Close the book</button></div>' +
-      '<p class="hint-small">App v' + esc(window.APP_VERSION || '') + '</p></footer></section></main>');
+      '<button type="button" class="btn-paper" id="closeBook">Close the book</button></div></footer></section></main>');;
 
     // ---- bookmarks
     var bm = '<nav id="bookmarks" aria-label="Scrapbook bookmarks"><a href="#home" data-target="home" class="bm bm-0" title="Cover" aria-label="Cover"><svg viewBox="0 0 64 64" width="16" height="16" aria-hidden="true"><use href="#d-star"/></svg></a>';
     for (var y2 = 1; y2 <= C.YEARS.length; y2++) { bm += '<a href="#years" data-target="years" data-year="' + y2 + '" class="bm bm-' + y2 + '" title="Year ' + y2 + '" aria-label="Year ' + y2 + '">' + y2 + '</a>'; }
     bm += '<a href="#wall" data-target="wall" class="bm bm-8" title="Things I love about you" aria-label="Things I love about you">&hearts;</a>' +
-      '<a href="#notes" data-target="notes" class="bm bm-9" title="Love notes" aria-label="Love notes">&#9998;</a>' +
       '<a href="#letter" data-target="letter" class="bm bm-10" title="Letter" aria-label="Letter">&#9993;</a></nav>';
     h.push(bm);
     return h.join('');
@@ -280,7 +260,7 @@
     if (started) { return; }
     started = true;
     $('#app').innerHTML = bookHtml();
-    initBookmarks(); initYears(); initPolaroids(); initStickies(); initNotes(); initFooter();
+    initBookmarks(); initYears(); initPolaroids(); initStickies(); initFooter();
     tickCounters(); setInterval(tickCounters, 1000);
     loadPhotos();
   }
@@ -362,7 +342,7 @@
       if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) { showYear(currentYear + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev'); }
     }, { passive: true });
     document.addEventListener('keydown', function (e) {
-      if (!$('#lightbox').hidden || $('.dlg') || activeSection !== 'years') { return; }
+      if (!$('#lightbox').hidden || outroRunning || activeSection !== 'years') { return; }
       if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement && document.activeElement.tagName) || '')) { return; }
       if (e.key === 'ArrowRight') { showYear(currentYear + 1, 'next'); }
       if (e.key === 'ArrowLeft') { showYear(currentYear - 1, 'prev'); }
@@ -448,10 +428,16 @@
     if (st && st.src) {
       ph.className = 'ph'; ph.textContent = '';
       var img = document.createElement('img');
-      img.src = st.src; img.alt = pol.getAttribute('data-caption') || 'Our photo'; img.draggable = false;
+      img.alt = pol.getAttribute('data-caption') || 'Our photo'; img.draggable = false;
+      img.addEventListener('load', function () {
+        if (img.naturalWidth && img.naturalHeight) {   // keep the photo's own shape (tall, wide or square), only extreme shapes get trimmed
+          ph.style.aspectRatio = String(Math.max(0.62, Math.min(1.5, img.naturalWidth / img.naturalHeight)).toFixed(3));
+        }
+      });
+      img.src = st.src;
       ph.appendChild(img);
     } else {
-      ph.className = 'ph ph-empty';
+      ph.className = 'ph ph-empty'; ph.style.aspectRatio = '';
       ph.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#d-heart"/></svg><small>Tap to add a photo</small>';
     }
   }
@@ -563,108 +549,50 @@
   }
 
   /* ------------------------------------------------------------------
-     LOVE NOTES (saved on this phone)
+     OUTRO: "Close the book". Blank pages flip back quickly, then the cover
+     closes, then the lock screen comes back (the page reloads into it).
      ------------------------------------------------------------------ */
-  var notes = [];
-  function loadNotesData() {
-    var n = LS.get('notes', null);
-    if (!Array.isArray(n)) {
-      n = [];
-      if (C.WELCOME_NOTE && !LS.get('seeded', false)) { var w = JSON.parse(JSON.stringify(C.WELCOME_NOTE)); w.id = 1; n.push(w); LS.set('seeded', true); LS.set('notes', n); }
-    }
-    notes = n.filter(function (x) { return x && typeof x.message === 'string'; });
-  }
-  function saveNotes() { return LS.set('notes', notes); }
-  function fmtDate(iso) {
-    var d = new Date(iso); if (isNaN(d.getTime())) { return ''; }
-    try { return d.toLocaleString('en-PH', { timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return d.toString(); }
-  }
-  function chapterLabel(n) { return n === 0 ? 'General note' : 'Year ' + n; }
-  function buildNote(n, isNew) {
-    var art = document.createElement('article');
-    art.className = 'pinned' + (n.sender === 'Ejhay' ? ' by-ejhay' : '') + (isNew ? ' is-new' : '');
-    var rot = ((n.id * 37) % 7) - 3; if (rot === 0) { rot = 1; }
-    art.style.setProperty('--r', rot + 'deg');
-    art.setAttribute('data-id', n.id);
-    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
-    var pin = el('span', 'pin'); pin.setAttribute('aria-hidden', 'true');
-    var top = el('div', 'pinned-top'), em = el('span', 'pinned-emoji', STICKERS[n.sticker] || STICKERS.heart); em.setAttribute('aria-hidden', 'true');
-    var who = el('div'); who.appendChild(el('div', 'pinned-from', 'From ' + n.sender)); who.appendChild(el('div', 'pinned-meta', chapterLabel(n.chapter) + ' \u00B7 ' + fmtDate(n.created_at)));
-    top.appendChild(em); top.appendChild(who);
-    var del = el('button', 'note-del', '\u2715'); del.type = 'button'; del.setAttribute('aria-label', 'Delete this note');
-    del.addEventListener('click', function () {
-      confirmDialog('Delete this note?', 'It will be removed from this phone.', 'Delete').then(function (yes) {
-        if (!yes) { return; }
-        notes = notes.filter(function (x) { return x.id !== n.id; }); saveNotes(); renderFeed();
-      });
-    });
-    art.appendChild(pin); art.appendChild(del); art.appendChild(top); art.appendChild(el('p', 'pinned-msg', n.message));
-    return art;
-  }
-  function renderFeed() {
-    var feed = $('#noteFeed'); feed.textContent = '';
-    if (!notes.length) { var p = document.createElement('p'); p.className = 'feed-empty'; p.id = 'feedEmpty'; p.textContent = 'No notes yet. Be the first to pin one, Love.'; feed.appendChild(p); return; }
-    notes.slice().sort(function (a, b) { return (new Date(b.created_at) - new Date(a.created_at)) || (b.id - a.id); }).forEach(function (n) { feed.appendChild(buildNote(n, false)); });
-  }
-  function initNotes() {
-    loadNotesData(); renderFeed();
-    var form = $('#noteForm'), ta = $('#message'), cnt = $('#msgCount'), status = $('#noteStatus');
-    ta.addEventListener('input', function () { cnt.textContent = String(ta.value.length); cnt.parentNode.classList.toggle('warn', ta.value.length > 900); });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var sender = form.querySelector('input[name="sender"]:checked'), sticker = form.querySelector('input[name="sticker"]:checked');
-      var message = ta.value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
-      status.textContent = '';
-      if (!message) { status.textContent = 'Write something first, Mahal.'; ta.focus(); return; }
-      if (message.length > MAX_NOTE) { status.textContent = 'Your note is over 1000 characters.'; return; }
-      var nextId = notes.reduce(function (m, x) { return Math.max(m, x.id || 0); }, 0) + 1;
-      var note = { id: nextId, sender: sender ? sender.value : 'Lucky Joy', chapter: parseInt($('#chapter').value, 10) || 0, sticker: sticker ? sticker.value : 'heart', message: message, created_at: new Date().toISOString() };
-      notes.push(note);
-      if (!saveNotes()) { notes.pop(); status.textContent = 'Could not save on this phone (storage is full or blocked).'; return; }
-      ta.value = ''; cnt.textContent = '0'; status.textContent = 'Pinned to our board!';
-      var feed = $('#noteFeed'), empty = $('#feedEmpty'); if (empty) { empty.parentNode.removeChild(empty); }
-      feed.insertBefore(buildNote(note, true), feed.firstChild);
-    });
-  }
+  var outroRunning = false, OUTRO_PAGES = 9, OUTRO_STEP = 0.12, OUTRO_FLIP = 0.5, OUTRO_START = 0.2;
 
-  /* ------------------------------------------------------------------
-     DIALOGS (confirm + change passcode)
-     ------------------------------------------------------------------ */
-  function openDlg(inner) {
-    var d = document.createElement('div'); d.className = 'dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-    d.innerHTML = '<div class="dlg-card paper"><span class="pin" aria-hidden="true"></span>' + inner + '</div>';
-    document.body.appendChild(d); document.body.style.overflow = 'hidden';
-    return d;
+  function fadeOutMusic() {
+    if (audio.paused) { return; }
+    var v = audio.volume, step = 0;
+    var iv = setInterval(function () {
+      step += 1;
+      try { audio.volume = Math.max(0, v * (1 - step / 14)); } catch (e) { /* ignore */ }
+      if (step >= 14) { clearInterval(iv); audio.pause(); try { audio.volume = v; } catch (e2) { /* ignore */ } }
+    }, 120);
   }
-  function closeDlg() { var d = $('.dlg'); if (!d) { return false; } d.parentNode.removeChild(d); if ($('#lightbox').hidden) { document.body.style.overflow = ''; } return true; }
-  function confirmDialog(title, body, yesLabel) {
-    return new Promise(function (resolve) {
-      var d = openDlg('<h3>' + esc(title) + '</h3><p>' + esc(body) + '</p><div class="dlg-row"><button type="button" class="btn-paper" data-a="no">Keep it</button><button type="button" class="btn-wine" data-a="yes">' + esc(yesLabel || 'OK') + '</button></div>');
-      d.addEventListener('click', function (e) { var a = e.target.closest('[data-a]'); if (!a) { return; } closeDlg(); resolve(a.getAttribute('data-a') === 'yes'); });
-    });
-  }
-  function passDialog() {
-    var d = openDlg('<h3>Change passcode</h3><label for="pOld">Current code</label><input class="fld" id="pOld" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' +
-      '<label for="pNew">New 6-digit code</label><input class="fld" id="pNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' +
-      '<label for="pNew2">New code again</label><input class="fld" id="pNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' +
-      '<p class="dlg-status" id="pStatus" role="status" aria-live="polite"></p><div class="dlg-row"><button type="button" class="btn-paper" data-a="cancel">Cancel</button><button type="button" class="btn-wine" data-a="save">Save</button></div>');
-    var st = $('#pStatus', d);
-    d.addEventListener('click', function (e) {
-      var a = e.target.closest('[data-a]'); if (!a) { return; }
-      if (a.getAttribute('data-a') === 'cancel') { closeDlg(); return; }
-      var o = $('#pOld', d).value, n1 = $('#pNew', d).value, n2 = $('#pNew2', d).value;
-      if (!codeOk(o)) { st.textContent = 'The current code is not right.'; return; }
-      if (!/^[0-9]{6}$/.test(n1)) { st.textContent = 'The new code needs exactly 6 digits.'; return; }
-      if (n1 !== n2) { st.textContent = 'The two new codes do not match.'; return; }
-      if (!LS.set('pass', hashCode(n1))) { st.textContent = 'Could not save the new code.'; return; }
-      st.textContent = 'Saved. Use the new code next time, Love.';
-      setTimeout(closeDlg, 1100);
-    });
-    setTimeout(function () { $('#pOld', d).focus(); }, 50);
+  function playOutro() {
+    if (outroRunning) { return; }
+    outroRunning = true;
+    closeLightbox();
+    fadeOutMusic();
+    var n = OUTRO_PAGES, leaves = '', i;
+    for (i = 0; i <= n; i++) {
+      var front = i === 0
+        ? '<div class="ob-face ob-front ob-cover"><span class="ob-stitch"></span><p class="ob-kicker">our scrapbook</p><p class="ob-title">7 Years of Us</p><p class="ob-names">Ejhay &amp; Lucky Joy</p></div>'
+        : '<div class="ob-face ob-front ob-page"></div>';
+      var back = '<div class="ob-face ob-back ob-page' + (i === 0 ? ' ob-endpaper' : '') + '"></div>';
+      leaves += '<div class="ob-leaf" style="--i:' + i + ';--n:' + n + ';--d:' + (OUTRO_START + (n - i) * OUTRO_STEP).toFixed(2) + 's">' + front + back + '</div>';
+    }
+    var coverLands = OUTRO_START + n * OUTRO_STEP + OUTRO_FLIP;          // seconds
+    var slideAt = coverLands - 0.1, total = slideAt + 0.6 + 0.4;          // slide to center, short pause
+    var o = document.createElement('div');
+    o.className = 'outro'; o.setAttribute('aria-hidden', 'true');
+    o.style.setProperty('--slide-delay', slideAt.toFixed(2) + 's');
+    o.innerHTML = '<div class="ob-stage"><div class="ob"><div class="ob-shadow"></div><div class="ob-base"></div>' + leaves + '</div></div>';
+    document.body.appendChild(o);
+    document.body.style.overflow = 'hidden';
+    var calm = reduceMotion;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add(calm ? 'calm' : 'go'); }); });
+    setTimeout(function () {
+      ss('unlocked', null); ss('fromOutro', '1');
+      window.location.reload();
+    }, (calm ? 0.6 : total) * 1000);
   }
   function initFooter() {
-    $('#changePass').addEventListener('click', passDialog);
-    $('#closeBook').addEventListener('click', function () { ss('unlocked', null); if (!audio.paused) { audio.pause(); } window.location.reload(); });
+    $('#closeBook').addEventListener('click', playOutro);
   }
 
   /* ------------------------------------------------------------------
@@ -672,7 +600,7 @@
      ------------------------------------------------------------------ */
   // Phone back button (Capacitor): close what is open first, then leave the app.
   function onBack() {
-    if (closeDlg()) { return; }
+    if (outroRunning) { return; }
     if (closeLightbox()) { return; }
     var A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (A && A.exitApp) { A.exitApp(); }
@@ -680,6 +608,7 @@
   var CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   if (CapApp && CapApp.addListener) { CapApp.addListener('backButton', onBack); }
 
+  if (ss('fromOutro') === '1') { lock.classList.add('from-outro'); ss('fromOutro', null); }
   var until = LS.get('lockedUntil', 0);
   if (until > Date.now()) { startWait((until - Date.now()) / 1000); }
   if (ss('unlocked') === '1') {      // a refresh does not relock the book

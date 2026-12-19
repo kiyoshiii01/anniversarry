@@ -11,8 +11,7 @@ var CONTENT = {
      6 digits. Stored as a SHA-256 hash, not as plain text.
      Default code is our date in MMDDYY format: 123019
      To use another code, run:   node scripts/hash-passcode.js 123456
-     and paste the printed hash below. (She can also change it inside the
-     app: open the last page, tap "Change passcode".)                    */
+     and paste the printed hash below.                                   */
   PASSCODE_HASH: "c66ae99df17bd685bbd5a667db108c6518bb2eac0e115919bc17ed8d9749f682",
   PASSCODE_HINT: "Hint: MMDDYY",
 
@@ -118,12 +117,5 @@ var CONTENT = {
     "I do not know everything the future will bring, but I know that I want you in it. In every year, every chapter, every small ordinary day.",
     "Happy 7th Anniversary, Love. I love you more than this scrapbook could ever hold."
   ],
-  LETTER_SIGN: "Forever yours, Ejhay",
-
-  /* ---- First note on the board (shown once, can be deleted) --------- */
-  WELCOME_NOTE: {
-    sender: "Ejhay", chapter: 0, sticker: "heart",
-    message: "Welcome to our little scrapbook, Mahal. Leave me a note whenever you want, I will read every single one. I love you.",
-    created_at: "2026-12-01T20:00:00+08:00"
-  }
+  LETTER_SIGN: "Forever yours, Ejhay"
 };

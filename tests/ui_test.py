@@ -42,44 +42,37 @@ with sync_playwright() as p:
     pg.locator('#nextYear').click(); pg.wait_for_timeout(200); assert pg.locator('#yearLabel').inner_text() == 'Year 2 of 7'
     pg.locator('#prevYear').click(); assert pg.locator('#prevYear').is_disabled()
     pg.locator('#yearBook').scroll_into_view_if_needed(); pg.wait_for_timeout(500); pg.screenshot(path=f'{SH}/03_year1.png'); print('4 years nav OK')
-    # 5) photos: placeholder -> add own photo -> persists across reload -> remove
-    pol = pg.locator('.polaroid[data-year="1"][data-n="1"]'); assert 'ph-empty' in pol.locator('.ph').get_attribute('class')
-    pol.click(); pg.wait_for_selector('#lightbox:not([hidden])'); assert pg.locator('#lbChange').inner_text() == 'Add photo'
-    pg.set_input_files('#photoFile', PHOTO); pg.wait_for_function("document.querySelector('.polaroid[data-year=\"1\"][data-n=\"1\"] .ph img')", timeout=4000)
-    assert pg.locator('#lbChange').inner_text() == 'Change photo' and pg.locator('#lbRemove').is_visible(); pg.screenshot(path=f'{SH}/04_lightbox.png')
-    pg.locator('#lbClose').click(); pg.reload(); pg.wait_for_selector('#book'); pg.wait_for_function("document.querySelector('.polaroid[data-year=\"1\"][data-n=\"1\"] .ph img')", timeout=4000)
-    print('5a own photo saved + survives reload')
-    pg.locator('.polaroid[data-year="1"][data-n="1"]').click(); pg.locator('#lbRemove').click(); pg.wait_for_timeout(400)
-    assert 'ph-empty' in pg.locator('.polaroid[data-year="1"][data-n="1"] .ph').get_attribute('class'); pg.locator('#lbClose').click(); print('5b remove photo OK')
+    # 5) photos: real photo keeps its own shape; add own photo -> survives reload -> remove -> bundled photo returns
+    pol = pg.locator('.polaroid[data-year="1"][data-n="2"]'); pg.wait_for_function("document.querySelector('.polaroid[data-year=\"1\"][data-n=\"2\"] .ph img')", timeout=4000)
+    ar = float(pol.locator('.ph').evaluate("e => e.style.aspectRatio").split('/')[0]); assert 0.7 < ar < 0.8, ar   # year1-2 is a portrait photo (3:4)
+    ar2 = float(pg.locator('.polaroid[data-year="1"][data-n="1"] .ph').evaluate("e => e.style.aspectRatio").split('/')[0]); assert ar2 > 1.2, ar2  # year1-1 is landscape
+    print('5a photos keep their own shape (portrait %.2f, landscape %.2f)' % (ar, ar2))
+    pol = pg.locator('.polaroid[data-year="1"][data-n="1"]'); pol.click(); pg.wait_for_selector('#lightbox:not([hidden])'); assert pg.locator('#lbChange').inner_text() == 'Change photo' and not pg.locator('#lbRemove').is_visible()
+    box = pg.locator('#lbPhoto img').bounding_box(); assert box['width'] > box['height'], box   # lightbox shows the landscape photo uncropped
+    pg.set_input_files('#photoFile', PHOTO); pg.wait_for_function("document.querySelector('#lbRemove') && !document.querySelector('#lbRemove').hidden", timeout=4000); pg.screenshot(path=f'{SH}/04_lightbox.png')
+    pg.locator('#lbClose').click(); pg.reload(); pg.wait_for_selector('#book'); pg.wait_for_function("document.querySelector('.polaroid[data-year=\"1\"][data-n=\"1\"] .ph img').src.startsWith('blob:')", timeout=4000)
+    print('5b own photo saved + survives reload')
+    pg.locator('.polaroid[data-year="1"][data-n="1"]').click(); pg.locator('#lbRemove').click(); pg.wait_for_function("document.querySelector('.polaroid[data-year=\"1\"][data-n=\"1\"] .ph img').src.includes('assets/images/year1-1')", timeout=4000)
+    pg.locator('#lbClose').click(); print('5c remove own photo -> bundled photo back')
     # 6) sticky notes flip
     pg.locator('.sticky').first.scroll_into_view_if_needed(); pg.locator('.sticky').first.click(); pg.wait_for_timeout(750)
     assert 'is-flipped' in pg.locator('.sticky').first.get_attribute('class'); pg.screenshot(path=f'{SH}/05_wall.png'); print('6 sticky flip OK')
-    # 7) love notes: welcome note seeded once, add, persist, delete
-    pg.locator('#noteForm').scroll_into_view_if_needed()
-    assert pg.locator('.pinned').count() == 1 and 'Welcome' in pg.locator('.pinned-msg').first.inner_text()
-    pg.locator('#noteSubmit').click(); assert 'Write something' in pg.locator('#noteStatus').inner_text()
-    pg.locator('.pill', has_text='Ejhay').click(); pg.locator('.sticker-pick').nth(2).click(); pg.fill('#message', 'Test <b>note</b> & "quotes" Mahal\nline 2')
-    pg.locator('#noteSubmit').click(); pg.wait_for_timeout(300)
-    assert pg.locator('.pinned').count() == 2 and pg.locator('#noteFeed b').count() == 0, 'html must be escaped'
-    pg.screenshot(path=f'{SH}/06_notes.png')
-    pg.reload(); pg.wait_for_selector('#book'); assert pg.locator('.pinned').count() == 2 and 'Test <b>note</b>' in pg.locator('.pinned-msg').first.inner_text(); print('7a add note + persists')
-    pg.locator('.note-del').first.click(); pg.locator('.dlg [data-a="no"]').click(); assert pg.locator('.pinned').count() == 2
-    pg.locator('.note-del').first.click(); pg.locator('.dlg [data-a="yes"]').click(); pg.wait_for_timeout(200); assert pg.locator('.pinned').count() == 1
-    pg.reload(); pg.wait_for_selector('#book'); assert pg.locator('.pinned').count() == 1, 'deleted welcome/seed must not come back'; print('7b delete note OK')
-    # 8) letter + footer
+    # 7) love notes + change passcode + app version are gone; "To my love" letter stays
+    assert pg.locator('#notes, #noteForm, .pinned, #changePass').count() == 0 and 'App v' not in pg.locator('body').inner_text()
+    assert pg.locator('#bookmarks .bm').count() == 10 and pg.locator('.letter-to').inner_text().startswith('To my love'); print('7 notes/passcode-change/version removed, letter kept')
     pg.locator('#letter').scroll_into_view_if_needed(); pg.locator('.letter-to').scroll_into_view_if_needed(); pg.wait_for_timeout(300); pg.screenshot(path=f'{SH}/07_letter.png')
-    # 9) change passcode
-    pg.locator('#changePass').scroll_into_view_if_needed(); pg.locator('#changePass').click()
-    pg.fill('#pOld', '000000'); pg.fill('#pNew', '654321'); pg.fill('#pNew2', '654321'); pg.locator('[data-a="save"]').click(); assert 'not right' in pg.locator('#pStatus').inner_text()
-    pg.fill('#pOld', '123019'); pg.fill('#pNew2', '111111'); pg.locator('[data-a="save"]').click(); assert 'match' in pg.locator('#pStatus').inner_text()
-    pg.fill('#pNew2', '654321'); pg.locator('[data-a="save"]').click(); pg.wait_for_timeout(1400); assert pg.locator('.dlg').count() == 0; print('9a passcode changed')
-    pg.locator('#closeBook').click(); pg.wait_for_selector('#lock'); enter(pg, '123019'); pg.wait_for_timeout(500); assert pg.locator('#book').count() == 0
-    enter(pg, '654321'); pg.wait_for_selector('#book', timeout=4000); print('9b old code rejected, new code works after closing the book')
+    # 8) outro: close the book -> blank pages flip -> closed cover -> lock screen again
+    pg.locator('#closeBook').scroll_into_view_if_needed(); pg.locator('#closeBook').click(); pg.wait_for_selector('.outro', timeout=2000)
+    assert pg.locator('.ob-leaf').count() == 10 and pg.locator('.ob-page').first.inner_text().strip() == ''   # blank pages
+    pg.wait_for_timeout(900); pg.screenshot(path=f'{SH}/08_outro_flip.png')
+    pg.wait_for_selector('#lock', timeout=6000); assert pg.locator('#book').count() == 0 and pg.evaluate("sessionStorage.getItem('7y.unlocked')") is None
+    pg.wait_for_timeout(900); enter(pg, '111111'); pg.wait_for_timeout(500); assert pg.locator('#book').count() == 0
+    enter(pg, '123019'); pg.wait_for_selector('#book', timeout=4000); print('8 outro plays, lock screen is back, code needed again')
     b.close()
     # 10) desktop-size smoke + fonts + no external requests
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1280, 'height': 800}); pg.goto(URL); pg.on('pageerror', lambda e: errors.append(str(e)))
     enter(pg, '123019'); pg.wait_for_selector('#book'); pg.wait_for_timeout(1700)
     fonts = pg.evaluate("Promise.all(['700 20px Caveat','600 20px \"Playfair Display\"','400 16px Inter'].map(f=>document.fonts.load(f).then(r=>r.length)))")
-    assert all(n > 0 for n in fonts), fonts; pg.screenshot(path=f'{SH}/08_desktop.png'); b.close(); print('10 bundled fonts load, desktop OK')
+    assert all(n > 0 for n in fonts), fonts; pg.screenshot(path=f'{SH}/09_desktop.png'); b.close(); print('10 bundled fonts load, desktop OK')
 assert not external, 'external requests: %s' % external
 print('no external requests; ERRORS:', errors if errors else 'none'); sys.exit(1 if errors else 0)
