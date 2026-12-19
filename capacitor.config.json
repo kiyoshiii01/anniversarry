@@ -1,0 +1,11 @@
+{
+  "appId": "com.ejhaylucky.sevenyears",
+  "appName": "7 Years of Us",
+  "webDir": "www",
+  "backgroundColor": "#9F1239",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

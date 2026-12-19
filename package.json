@@ -1,0 +1,15 @@
+{
+  "name": "seven-years-of-us",
+  "version": "1.0.0",
+  "private": true,
+  "description": "7 Years of Us: Ejhay & Lucky Joy - offline anniversary scrapbook app",
+  "scripts": {
+    "test": "python3 tests/ui_test.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
