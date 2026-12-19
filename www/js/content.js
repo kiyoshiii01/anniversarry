@@ -19,14 +19,14 @@ var CONTENT = {
   /* ---- Theme song ----------------------------------------------------
      Put your MP3 at  www/assets/music/theme-song.mp3
      (keep it small, about 5 MB or less). Change the title shown here.   */
-  SONG_LABEL: "Our Theme Song - [Insert Song Title Here]",
+  SONG_LABEL: "Libu-libong Buwan",
   SONG_FILE: "assets/music/theme-song.mp3",
 
   /* ---- Cover page dedication ---------------------------------------- */
   DEDICATION: [
     "Dear Lucky Joy,",
-    "Seven years ago, a simple hello turned into the best story I will ever get to tell. This little scrapbook is my way of keeping every page of it safe, just for you.",
-    "Thank you for being my Love, my Mahal, my favorite person in every year."
+    "Seven years ago, a simple tumb wrestling turned into the best story I will ever get to tell. This little scrapbook is my way of keeping every page of it safe, just for you.",
+    "Thank you for being my Love, my Mahal, best friend and my favorite person in every year."
   ],
   DEDICATION_SIGN: "Always yours, Ejhay",
 
@@ -42,7 +42,7 @@ var CONTENT = {
     { range: "2019 - 2020", title: "Where It All Began",
       note: [
         "December 30, 2019. I did not know it yet, but that was the day my life quietly got brighter.",
-        "Everything felt brand new: every message, every laugh, every little \"kumusta ka?\". Lucky Joy, you were my favorite hello from the very start."
+        "Everything felt brand new: every message, every laugh, every little chat. love, you were my favorite hello from the very start."
       ],
       captions: ["Our first chapter", "Little moments", "Just the beginning"],
       tape: "rose", color: "#9F1239", decor: ["heart", "star", "squiggle"] },
@@ -94,7 +94,7 @@ var CONTENT = {
      short = text on the front, long = message on the back (tap to flip)
      color: yellow, pink, mint, sky, peach or lilac. Add/remove freely.  */
   REASONS: [
-    { short: "Your laugh", long: "Your laugh is my favorite sound in the whole world, Mahal. It fixes any bad day in a second.", color: "yellow" },
+    { short: "Your laugh", long: "Your laugh is my favorite sound in the whole world, love. It fixes any bad day in a second.", color: "yellow" },
     { short: "Your kindness", long: "You are gentle with everyone, even when you are tired. I learn how to be kind just by watching you.", color: "pink" },
     { short: "Your smile", long: "One smile from you and I forget what I was worried about. It is my favorite view, Love.", color: "mint" },
     { short: "You listen", long: "You really listen, even to my silly stories. Thank you for making me feel heard, Lucky Joy.", color: "sky" },
